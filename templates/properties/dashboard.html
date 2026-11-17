@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | RentWise{% endblock %}
+{% block content %}
+<section class="section-padding">
+    <div class="container">
+        <div class="dashboard-heading">
+            <div>
+                <span class="section-label">
+                    RENTWISE OVERVIEW
+                </span>
+                <h1 class="fw-bold mt-2">
+                    Welcome, {{ user.username }}!
+                </h1>
+                <p class="text-secondary">
+                    Manage your rental activities from one place.
+                </p>
+            </div>
+            {% if profile.role == 'owner' %}
+                <a href="{% url 'add_property' %}" class="btn btn-primary rounded-pill px-4">
+                    <i class="bi bi-plus-lg me-2"></i>
+                    Add Property
+                </a>
+            {% endif %}
+        </div>
+        {% if profile.role == 'owner' %}
+            <div class="row g-4 mt-3">
+                <div class="col-md-6 col-xl-3">
+                    <div class="dashboard-stat">
+                        <div class="stat-icon blue">
+                            <i class="bi bi-buildings"></i>
+                        </div>
+                        <p>Total Properties</p>
+                        <h2>{{ total_properties }}</h2>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="dashboard-stat">
+                        <div class="stat-icon green">
+                            <i class="bi bi-house-check"></i>
+                        </div>
+                        <p>Available</p>
+                        <h2>{{ available_properties }}</h2>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="dashboard-stat">
+                        <div class="stat-icon orange">
+                            <i class="bi bi-house-lock"></i>
+                        </div>
+                        <p>Occupied</p>
+                        <h2>{{ occupied_properties }}</h2>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="dashboard-stat">
+                        <div class="stat-icon purple">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+                        <p>Pending Applications</p>
+                        <h2>{{ pending_applications }}</h2>
+                    </div>
+                </div>
+
+            </div>
+        <div class="dashboard-panel mt-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4>Recent Properties</h4>
+                    <a href="{% url 'property_list' %}">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th>City</th>
+                                <th>Monthly Rent</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for property in recent_properties %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'property_detail' property.pk %}">{{ property.title }}</a>
+                                    </td>
+                                    <td>{{ property.city }}</td>
+                                    <td>
+                                        ₹{{ property.monthly_rent|floatformat:0 }}
+                                    </td>
+                                    <td>
+                                        {% if property.is_available %}
+                                            <span class="badge text-bg-success">
+                                                Available
+                                            </span>
+                                        {% else %}
+                                            <span class="badge text-bg-secondary">
+                                                Occupied
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4">
+                                        You have not added any properties.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{% url 'application_list' %}" class="btn btn-outline-primary rounded-pill">Manage Applications</a>
+        </div>
+        {% else %}
+            <div class="dashboard-panel mt-4">
+                <h4 class="mb-4">My Rental Applications</h4>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th>City</th>
+                                <th>Monthly Rent</th>
+                                <th>Application Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for application in my_applications %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'property_detail' application.property.pk %}">{{ application.property.title }}</a>
+                                    </td>
+                                    <td>{{ application.property.city }}</td>
+                                    <td>
+                                        ₹{{ application.property.monthly_rent|floatformat:0 }}
+                                    </td>
+                                    <td>
+                                        {{ application.get_status_display }}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4">
+                                        You haven't submitted any rental applications.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{% url 'property_list' %}" class="btn btn-primary rounded-pill">Explore Properties</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

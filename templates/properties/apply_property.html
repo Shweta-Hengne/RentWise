@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Apply for Property | RentWise{% endblock %}
+{% block content %}
+<section class="section-padding">
+    <div class="container">
+        <div class="auth-card">
+            <div class="auth-heading">
+                <div class="auth-icon">
+                    <i class="bi bi-file-earmark-check"></i>
+                </div>
+                <h2>Rental Application</h2>
+                <p>{{ property.title }}</p>
+                <h4 class="text-primary">
+                    ₹{{ property.monthly_rent|floatformat:0 }}/month
+                </h4>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <button class="btn btn-primary w-100 btn-lg rounded-pill">
+                    Submit Application
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
